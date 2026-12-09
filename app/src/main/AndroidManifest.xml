@@ -7,10 +7,13 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Query installed apps so user can pick apps for focus rules & usage names -->
-    <uses-permission
-        android:name="android.permission.QUERY_ALL_PACKAGES"
-        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Query launchable apps so user can pick apps for focus rules & usage names -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <!-- Read calendar events to prompt 15 mins before scheduled events -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -30,10 +33,6 @@
 
     <!-- Exact alarms for Focus Schedules and 15-minute Calendar pre-event triggers -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-
-    <!-- Optional overlay fallback -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Re-register schedules & monitor service on reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
