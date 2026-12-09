@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fulfillment</string>
+    <string name="accessibility_service_label">Fulfillment Focus &amp; Short-Form Blocker</string>
+    <string name="accessibility_service_description">Detects and restricts short-form video feeds (Instagram Reels, YouTube Shorts, TikTok, Spotlight) during Focus Mode while allowing productive IG posts and long-form YouTube videos, and counts short-form swipe-ups.</string>
+</resources>

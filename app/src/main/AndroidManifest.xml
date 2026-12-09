@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Usage stats to calculate hours/minutes per app -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Query installed apps so user can pick apps for focus rules & usage names -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Read calendar events to prompt 15 mins before scheduled events -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- Read contacts to invite friends to Study Focus Groups and filter leaderboard -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Network access for Notion API journal sync and community leaderboard sync -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Notifications for Focus status and 15-min pre-event calendar prompts -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Foreground service for reliable unlock counting & focus timer -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Exact alarms for Focus Schedules and 15-minute Calendar pre-event triggers -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Optional overlay fallback -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Re-register schedules & monitor service on reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".FulfillmentApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Fulfillment">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Fulfillment">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Dialog-style Activity launched when user taps calendar prompt or notification -->
+        <activity
+            android:name=".ui.prompt.CalendarFocusPromptActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.Fulfillment.Dialog" />
+
+        <activity
+            android:name=".ui.prompt.BreakJournalPromptActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.Fulfillment.Dialog" />
+
+        <!-- Accessibility Service: detects Reels, YT Shorts, short-form feeds, and counts swipe-ups -->
+        <service
+            android:name=".service.FulfillmentAccessibilityService"
+            android:exported="false"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Foreground service: tracks phone unlocks (ACTION_USER_PRESENT) & active Focus session -->
+        <service
+            android:name=".service.FocusMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Tracks device unlocks and enforces user-configured Focus Mode schedules" />
+        </service>
+
+        <!-- Broadcast Receivers for Calendar 15-min prompts, Schedules, and Boot -->
+        <receiver
+            android:name=".receiver.CalendarReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.fulfillment.app.ACTION_CALENDAR_REMINDER" />
+                <action android:name="com.fulfillment.app.ACTION_ACCEPT_CALENDAR_FOCUS" />
+                <action android:name="com.fulfillment.app.ACTION_SNOOZE_CALENDAR_FOCUS" />
+                <action android:name="com.fulfillment.app.ACTION_DISMISS_CALENDAR_FOCUS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receiver.FocusScheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.fulfillment.app.ACTION_SCHEDULE_BOUNDARY" />
+                <action android:name="com.fulfillment.app.ACTION_FOCUS_SESSION_END" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receiver.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
